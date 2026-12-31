@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eff5ff">
+  <title>A little something for Chay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b4d;
+      --muted: #667b9c;
+      --blue: #315fbd;
+      --paper: #fbfdff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 14%, rgba(255, 255, 255, .9), transparent 28rem),
+        radial-gradient(ellipse at 88% 82%, rgba(190, 213, 250, .55), transparent 29rem),
+        #eff5ff;
+    }
+
+    button, a { font: inherit; }
+
+    .page {
+      position: relative;
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      padding: 42px 22px 28px;
+      isolation: isolate;
+    }
+
+    .glow {
+      position: fixed;
+      z-index: -1;
+      width: 320px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .52);
+      filter: blur(55px);
+      pointer-events: none;
+    }
+
+    .glow-one { top: 8%; left: -170px; }
+    .glow-two { right: -180px; bottom: 4%; background: rgba(159, 192, 245, .3); }
+
+    .intro {
+      width: min(100%, 650px);
+      margin-bottom: 28px;
+      text-align: center;
+      animation: rise-in .7s ease both;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--blue);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, .letter-greeting {
+      font-family: "Playfair Display", Georgia, serif;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.12;
+    }
+
+    .intro-copy {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: clamp(.94rem, 2.8vw, 1.05rem);
+    }
+
+    .envelope-area {
+      display: grid;
+      min-height: 246px;
+      place-items: center;
+      perspective: 900px;
+    }
+
+    .envelope-button {
+      position: relative;
+      width: min(76vw, 310px);
+      height: 196px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      filter: drop-shadow(0 18px 20px rgba(36, 68, 125, .16));
+      transition: transform .28s ease, filter .28s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .envelope-button:hover {
+      transform: translateY(-5px) rotate(-1deg);
+      filter: drop-shadow(0 23px 24px rgba(36, 68, 125, .2));
+    }
+
+    .envelope-button:focus-visible,
+    .close-letter:focus-visible,
+    .playlist-link:focus-visible {
+      outline: 3px solid #4d7fe0;
+      outline-offset: 5px;
+    }
+
+    .envelope-back,
+    .envelope-front,
+    .envelope-flap {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+    }
+
+    .envelope-back {
+      background: linear-gradient(145deg, #d8e7ff, #b9d0f8);
+    }
+
+    .envelope-letter {
+      position: absolute;
+      z-index: 1;
+      top: 16px;
+      left: 10%;
+      display: grid;
+      width: 80%;
+      height: 83%;
+      place-items: center;
+      border-radius: 4px;
+      color: var(--blue);
+      background: var(--paper);
+      transition: transform .55s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .envelope-letter::before {
+      content: "";
+      width: 37px;
+      height: 37px;
+      background: #5d86d7;
+      clip-path: path("M18.5 34 C15 30 2 21 2 12 C2 2 14 -1 18.5 7 C23 -1 35 2 35 12 C35 21 22 30 18.5 34Z");
+      opacity: .84;
+    }
+
+    .envelope-front {
+      z-index: 3;
+      overflow: hidden;
+      background: linear-gradient(145deg, #d7e6ff, #bfd3f7);
+      clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .envelope-front::before,
+    .envelope-front::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+    }
+
+    .envelope-front::before {
+      background: linear-gradient(35deg, #c8dbfa 50%, transparent 50.3%);
+    }
+
+    .envelope-front::after {
+      background: linear-gradient(-35deg, #e0ecff 50%, transparent 50.3%);
+    }
+
+    .envelope-flap {
+      z-index: 4;
+      transform-origin: top center;
+      background: linear-gradient(155deg, #e7f0ff, #c8dbfa);
+      clip-path: polygon(0 0, 100% 0, 50% 58%);
+      transition: transform .45s ease, z-index .1s .2s;
+    }
+
+    .envelope-seal {
+      position: absolute;
+      z-index: 5;
+      top: 88px;
+      left: 50%;
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 50%;
+      color: white;
+      background: #4771c5;
+      font-size: 1rem;
+      transition: opacity .2s ease;
+    }
+
+    .envelope-button.is-open .envelope-flap {
+      z-index: 0;
+      transform: rotateX(180deg);
+    }
+
+    .envelope-button.is-open .envelope-letter {
+      transform: translateY(-68px);
+    }
+
+    .envelope-button.is-open .envelope-seal { opacity: 0; }
+
+    .open-hint {
+      margin: -1px 0 28px;
+      color: var(--muted);
+      font-size: .84rem;
+      letter-spacing: .025em;
+      transition: opacity .2s ease;
+    }
+
+    .open-hint.is-hidden { opacity: 0; }
+
+    .letter-card {
+      width: min(100%, 620px);
+      margin: 0 auto 24px;
+      padding: clamp(25px, 6vw, 50px);
+      border: 1px solid rgba(49, 95, 189, .12);
+      border-radius: 12px;
+      background:
+        linear-gradient(rgba(251, 253, 255, .96), rgba(251, 253, 255, .96)),
+        repeating-linear-gradient(transparent 0, transparent 31px, rgba(49, 95, 189, .09) 32px);
+      box-shadow: 0 18px 55px rgba(36, 68, 125, .1);
+      animation: rise-in .55s ease both;
+    }
+
+    .letter-card[hidden] { display: none; }
+
+    .letter-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+      color: var(--blue);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .close-letter {
+      padding: 6px 0 6px 8px;
+      border: 0;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-size: .8rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .letter-greeting {
+      margin: 0 0 16px;
+      font-size: clamp(1.55rem, 5vw, 2rem);
+      font-weight: 500;
+    }
+
+    .letter-copy {
+      color: #4e607e;
+      font-size: .98rem;
+      line-height: 1.9;
+    }
+
+    .letter-copy p { margin: 0 0 15px; }
+    .letter-copy p:last-child { margin-bottom: 0; }
+
+    .letter-signoff {
+      margin: 23px 0 0;
+      color: var(--blue);
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.28rem;
+      font-style: italic;
+    }
+
+    .playlist-card {
+      display: flex;
+      width: min(100%, 620px);
+      align-items: center;
+      gap: 17px;
+      padding: 18px 20px;
+      border: 1px solid rgba(49, 95, 189, .12);
+      border-radius: 12px;
+      background: rgba(251, 253, 255, .8);
+      box-shadow: 0 10px 30px rgba(36, 68, 125, .055);
+      animation: rise-in .75s .1s ease both;
+    }
+
+    .spotify-icon {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--blue);
+    }
+
+    .spotify-icon svg { width: 27px; height: 27px; }
+
+    .playlist-copy { min-width: 0; flex: 1; }
+
+    .playlist-copy p {
+      margin: 0 0 3px;
+      color: var(--muted);
+      font-size: .74rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .playlist-copy h2 {
+      overflow: hidden;
+      margin: 0;
+      font-size: 1.13rem;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .playlist-link {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border-radius: 999px;
+      color: white;
+      background: #315fbd;
+      font-size: .85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .playlist-link:hover {
+      transform: translateY(-1px);
+      background: #264c9a;
+    }
+
+    .playlist-link[hidden],
+    .playlist-note[hidden] { display: none; }
+
+    .playlist-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: .77rem;
+      line-height: 1.5;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 32px;
+      color: #7b8eaa;
+      font-size: .75rem;
+      text-align: center;
+    }
+
+    .floating-heart {
+      position: fixed;
+      z-index: 10;
+      bottom: -24px;
+      left: var(--left);
+      color: #4f7ed6;
+      font-size: var(--size);
+      opacity: 0;
+      pointer-events: none;
+      animation: float-up var(--duration) ease-out forwards;
+    }
+
+    @keyframes rise-in {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes float-up {
+      12% { opacity: .8; }
+      100% { transform: translateY(-105vh) rotate(30deg); opacity: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .page { padding: 34px 17px 22px; }
+      .intro { margin-bottom: 18px; }
+      .envelope-area { min-height: 223px; }
+      .envelope-button { height: 176px; }
+      .envelope-seal { top: 79px; }
+      .envelope-button.is-open .envelope-letter { transform: translateY(-59px); }
+      .playlist-card { gap: 12px; padding: 15px 13px; }
+      .spotify-icon { width: 42px; height: 42px; }
+      .playlist-copy h2 { font-size: 1rem; }
+      .playlist-link { min-height: 38px; padding: 0 12px; font-size: .8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="glow glow-one" aria-hidden="true"></div>
+    <div class="glow glow-two" aria-hidden="true"></div>
+
+    <header class="intro">
+      <p class="eyebrow">A little something, just for you</p>
+      <h1>For Chay</h1>
+      <p class="intro-copy">A small note, and a few songs that made me think of you.</p>
+    </header>
+
+    <div class="envelope-area">
+      <button class="envelope-button" id="envelopeButton" type="button" aria-label="Open your letter" aria-expanded="false" aria-controls="letterCard">
+        <span class="envelope-back" aria-hidden="true"></span>
+        <span class="envelope-letter" aria-hidden="true"></span>
+        <span class="envelope-front" aria-hidden="true"></span>
+        <span class="envelope-flap" aria-hidden="true"></span>
+        <span class="envelope-seal" aria-hidden="true">♥</span>
+      </button>
+    </div>
+    <p class="open-hint" id="openHint">Tap the envelope to open your letter</p>
+
+    <article class="letter-card" id="letterCard" hidden>
+      <div class="letter-topline">
+        <span>A note for you</span>
+        <button class="close-letter" id="closeLetter" type="button">Close letter</button>
+      </div>
+      <h2 class="letter-greeting">Haii babiii chachayyy!! GOOD EVENING PO SAYOOO!! AND HAPPY HAPPY NEW YEAR, MY LOVE!! (&#8807;&#9661;&#8806;) <span aria-label="red heart">&#10084;&#65039;</span></h2>
+      <div class="letter-copy">
+        <p>Goddd, it honestly feels like time flies so fast whenever I'm with you po. It's like every moment spent with you is never enough because I always find myself wanting to spend more time with you, make more memories, and experience more things together, babi kooo!! But before we welcome another year, I just want us to look back and appreciate all the memories we've made together this year. From our little photo booth moments, gala, food trips (HAHAHAHAHA, our food trips will always be one of my favorites!!), to that one time we went to MOA and kissed on the Ferris wheel. ACKKKKK, STILL KILIG EVERY TIME I REMEMBER IT!! (&#8807;&#9661;&#8806;) HAHAHAHAHA!!</p>
+        <p>But honestly, baby, beyond all those memories and little moments, I made this letter because I want to remind you how much I love and appreciate you. I'm genuinely so thankful for this year because, out of all the things that could have happened, one of the best things it gave me was the chance to meet someone like you. Someone who makes ordinary days feel special, someone I look forward to seeing, and someone whose presence I wouldn't trade for anything.</p>
+        <p>I hope this new year brings you so many reasons to smile, countless blessings, and all the happiness your heart deserves. And if you'll allow me, I hope I can be one of the people who gets to witness those smiles and celebrate your little and big achievements along the way. I want to keep making memories with you, discovering new places, trying more food, taking more pictures, and collecting more moments that we'll look back on someday with the biggest smiles.</p>
+        <p>I also want you to know that I'll always be here for you, babi. Not only during the days when you need someone beside you, but even on the ordinary days when you simply want someone to share your stories with. I'll be here to listen, understand, support, and cheer you on in whatever you do. I don't want you to feel like you have to face everything alone because I genuinely want to be someone you can count on.</p>
+        <p>And although I don't know what the future has prepared for us, I sincerely hope that it has more years, more New Year's celebrations, more adventures, and more beautiful memories waiting for us. I don't want to rush anything, but I do hope that I get to continue knowing you, choosing to appreciate you, and showing you how special you are to me every single day.</p>
+        <p>Thank you for being one of the most beautiful parts of my 2026, babiii. Here's to another year of us making memories, laughing over the smallest things, going on spontaneous gala, and, of course, eating A LOT because food trips are NON-NEGOTIABLE!! HAHAHAHAHA!!</p>
+        <p>HAPPY NEW YEAR ONCE AGAIN, MY CHACHAYYY!! I LOVE YOU SOOOO MUCHHH!! May this year be gentle with you and bring you all the good things you deserve. I hope I get to spend many more New Years with you. MWA MWA MWA!! &#10084;&#65039;&#10084;&#65039;&#10084;&#65039;</p>
+      </div>
+    </article>
+
+    <section class="playlist-card" aria-label="Spotify playlist">
+      <span class="spotify-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.59 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.58-1.04 8.51-.58 11.66 1.34.35.22.46.68.25 1.03Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.16-2.57-11.98-1.4a.94.94 0 1 1-.55-1.8c4.37-1.33 9.8-.69 13.51 1.6.44.27.58.85.31 1.29Zm.13-3.4C14.32 7.45 8.07 7.24 4.45 8.35a1.13 1.13 0 1 1-.66-2.16c4.16-1.26 11.08-1.02 15.46 1.58a1.13 1.13 0 0 1-1.16 1.94Z"/>
+        </svg>
+      </span>
+      <div class="playlist-copy">
+        <p>A little soundtrack for you</p>
+        <h2>Made me think of you</h2>
+      </div>
+      <a class="playlist-link" id="playlistLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Listen on Spotify</a>
+      <p class="playlist-note" id="playlistNote">Your playlist will be linked here</p>
+    </section>
+
+    <footer>Made with a little extra love <span aria-hidden="true">♡</span></footer>
+  </main>
+
+  <script>
+    const envelopeButton = document.querySelector("#envelopeButton");
+    const letterCard = document.querySelector("#letterCard");
+    const closeLetter = document.querySelector("#closeLetter");
+    const openHint = document.querySelector("#openHint");
+    const playlistLink = document.querySelector("#playlistLink");
+    const playlistNote = document.querySelector("#playlistNote");
+
+    // Add the Spotify playlist URL here when you have it.
+    const spotifyPlaylistUrl = "https://open.spotify.com/playlist/5lmvcPipTsGOhoh1KSZ74Y?si=8d1395c29cf34f09";
+
+    function toggleLetter(isOpen) {
+      envelopeButton.classList.toggle("is-open", isOpen);
+      envelopeButton.setAttribute("aria-expanded", String(isOpen));
+      envelopeButton.setAttribute("aria-label", isOpen ? "Close your letter" : "Open your letter");
+      letterCard.hidden = !isOpen;
+      openHint.classList.toggle("is-hidden", isOpen);
+
+      if (isOpen) {
+        letterCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        for (let index = 0; index < 7; index += 1) {
+          const heart = document.createElement("span");
+          heart.className = "floating-heart";
+          heart.setAttribute("aria-hidden", "true");
+          heart.textContent = "♥";
+          heart.style.setProperty("--left", `${10 + Math.random() * 80}vw`);
+          heart.style.setProperty("--size", `${12 + Math.random() * 13}px`);
+          heart.style.setProperty("--duration", `${3 + Math.random() * 2}s`);
+          document.body.append(heart);
+          heart.addEventListener("animationend", () => heart.remove(), { once: true });
+        }
+      }
+    }
+
+    envelopeButton.addEventListener("click", () => {
+      toggleLetter(envelopeButton.getAttribute("aria-expanded") !== "true");
+    });
+
+    closeLetter.addEventListener("click", () => {
+      toggleLetter(false);
+      envelopeButton.focus();
+    });
+
+    if (spotifyPlaylistUrl.trim()) {
+      try {
+        const parsedUrl = new URL(spotifyPlaylistUrl);
+        const playlistId = parsedUrl.pathname.match(/^\/playlist\/([a-zA-Z0-9]+)\/?$/);
+
+        if (parsedUrl.hostname === "open.spotify.com" && playlistId) {
+          playlistLink.href = `https://open.spotify.com/playlist/${playlistId[1]}`;
+          playlistLink.hidden = false;
+          playlistNote.hidden = true;
+        } else {
+          throw new Error("Use a Spotify playlist link from open.spotify.com.");
+        }
+      } catch (error) {
+        console.error("Could not set the Spotify playlist link:", error);
+        playlistNote.textContent = "Add a valid Spotify playlist link in the page script.";
+      }
+    }
+  </script>
+</body>
+</html>
